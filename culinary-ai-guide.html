@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  :root {
+    --cream: #fdf6ee;
+    --orange: #e8793a;
+    --orange-light: #f5a06a;
+    --orange-pale: #fde8d8;
+    --green: #4a7c59;
+    --green-light: #e8f4ec;
+    --brown: #5c3d2e;
+    --brown-light: #8b6653;
+    --gold: #d4a017;
+    --gold-pale: #fdf3d8;
+    --text: #2d1f14;
+    --text-muted: #7a5c4a;
+    --white: #ffffff;
+    --shadow: 0 4px 20px rgba(92,61,46,0.1);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #5c3d2e 0%, #8b4513 50%, #e8793a 100%);
+    color: white;
+    padding: 56px 32px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-emoji { font-size: 56px; display: block; margin-bottom: 12px; }
+  .hero h1 { font-size: clamp(22px, 4vw, 36px); font-weight: 800; letter-spacing: -0.5px; }
+  .hero p { margin-top: 10px; font-size: 15px; opacity: 0.88; max-width: 560px; margin-inline: auto; }
+  .hero-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+  .hero-tag {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    padding: 20px 24px 0;
+    background: var(--brown);
+    justify-content: center;
+  }
+  .tab {
+    padding: 8px 18px;
+    border-radius: 10px 10px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.7);
+    transition: all .2s;
+  }
+  .tab.active, .tab:hover {
+    background: var(--cream);
+    color: var(--brown);
+  }
+
+  /* MAIN CONTENT */
+  .page { display: none; padding: 28px 24px 60px; max-width: 900px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* SECTION HEADERS */
+  .section-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--brown);
+    margin-bottom: 6px;
+  }
+  .section-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  /* PHASE BANNER */
+  .phase-banner {
+    display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(90deg, var(--orange) 0%, var(--orange-light) 100%);
+    color: white;
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 20px;
+  }
+  .phase-icon { font-size: 32px; }
+  .phase-banner h2 { font-size: 18px; font-weight: 800; }
+  .phase-banner p { font-size: 13px; opacity: 0.9; margin-top: 3px; }
+
+  /* MODULE CARD */
+  .module-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(232,121,58,0.1);
+  }
+  .module-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .module-header:hover { background: var(--orange-pale); }
+  .module-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .module-header h3 { font-size: 15px; font-weight: 700; color: var(--brown); flex: 1; }
+  .module-header .toggle { font-size: 18px; color: var(--orange); transition: transform .3s; }
+  .module-header.open .toggle { transform: rotate(180deg); }
+  .module-body { padding: 0 20px 18px; display: none; }
+  .module-body.open { display: block; }
+
+  /* AI TOOL BADGE */
+  .ai-tools-row {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 14px;
+    padding-top: 4px;
+  }
+  .ai-badge {
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .ai-badge .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .badge-chatgpt { background: #e8f5e9; color: #2e7d32; }
+  .badge-chatgpt .dot { background: #43a047; }
+  .badge-claude { background: #e8eaf6; color: #3949ab; }
+  .badge-claude .dot { background: #5c6bc0; }
+  .badge-gemini { background: #fce4ec; color: #c62828; }
+  .badge-gemini .dot { background: #ef5350; }
+  .badge-perplexity { background: #e0f7fa; color: #00695c; }
+  .badge-perplexity .dot { background: #00897b; }
+  .badge-lens { background: #fff3e0; color: #e65100; }
+  .badge-lens .dot { background: #fb8c00; }
+  .badge-sheets { background: #e8f5e9; color: #1b5e20; }
+  .badge-sheets .dot { background: #388e3c; }
+  .badge-translate { background: #e3f2fd; color: #1565c0; }
+  .badge-translate .dot { background: #1976d2; }
+  .badge-partyrock { background: #f3e5f5; color: #6a1b9a; }
+  .badge-partyrock .dot { background: #8e24aa; }
+
+  /* SKILL LIST */
+  .skill-list { list-style: none; }
+  .skill-list li {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid #f5ede6;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .skill-list li:last-child { border-bottom: none; }
+  .skill-list li::before { content: '›'; color: var(--orange); font-weight: 900; margin-top: 1px; }
+
+  /* OUTCOME CARD */
+  .outcome-box {
+    background: var(--green-light);
+    border-left: 4px solid var(--green);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+  .outcome-box .label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--green);
+    margin-bottom: 5px;
+  }
+  .outcome-box p { font-size: 13px; color: var(--brown); }
+
+  /* GRID 2COL */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:600px){ .grid2 { grid-template-columns: 1fr; } }
+
+  /* PROJECT / HACKATHON CARDS */
+  .proj-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    border-top: 4px solid var(--orange);
+  }
+  .proj-card h4 { font-size: 14px; font-weight: 700; color: var(--brown); margin-bottom: 8px; }
+  .proj-card p { font-size: 13px; color: var(--text-muted); }
+  .proj-card .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .proj-tag {
+    background: var(--orange-pale);
+    color: var(--orange);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .hack-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    border-top: 4px solid var(--gold);
+  }
+  .hack-card h4 { font-size: 14px; font-weight: 700; color: var(--brown); margin-bottom: 8px; }
+  .hack-card p { font-size: 13px; color: var(--text-muted); }
+
+  /* TIMETABLE */
+  .time-row {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0e4d8;
+  }
+  .time-row:last-child { border-bottom: none; }
+  .time-label {
+    min-width: 110px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--orange);
+    padding-top: 2px;
+  }
+  .time-content { flex: 1; font-size: 13.5px; }
+  .time-content strong { display: block; color: var(--brown); margin-bottom: 2px; }
+  .time-content span { color: var(--text-muted); font-size: 12.5px; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0e4d8;
+    font-size: 13.5px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-icon { font-size: 16px; margin-top: 1px; }
+
+  /* AI TOOLS OVERVIEW */
+  .ai-overview-card {
+    display: flex; align-items: center; gap: 14px;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    border-left: 5px solid;
+  }
+  .ai-tool-icon { font-size: 28px; width: 44px; text-align: center; flex-shrink: 0; }
+  .ai-overview-card h4 { font-size: 14px; font-weight: 700; color: var(--brown); }
+  .ai-overview-card p { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+  /* MONTH TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 28px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--orange), var(--green));
+    border-radius: 3px;
+  }
+  .tl-item { position: relative; margin-bottom: 24px; }
+  .tl-dot {
+    position: absolute;
+    left: -24px; top: 4px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px var(--orange);
+    background: var(--orange);
+  }
+  .tl-item h4 { font-size: 14px; font-weight: 700; color: var(--brown); }
+  .tl-item p { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+  /* PILL LABEL */
+  .pill {
+    display: inline-block;
+    background: var(--orange-pale);
+    color: var(--orange);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, var(--orange-pale), transparent);
+    margin: 24px 0;
+  }
+
+  hr { border: none; border-top: 1px solid #f0e4d8; margin: 16px 0; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="hero-emoji">👩‍🍳</span>
+  <h1>Culinary Empowerment Program</h1>
+  <p>AI-Integrated 6-Month Guide for Young Women Transitioning to Financial Independence</p>
+  <div class="hero-tags">
+    <span class="hero-tag">6 Months</span>
+    <span class="hero-tag">AI-Powered Learning</span>
+    <span class="hero-tag">Job Ready</span>
+    <span class="hero-tag">Peer-Led</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="showPage('overview')">📋 Overview</button>
+  <button class="tab" onclick="showPage('module1')">🔪 Module 1</button>
+  <button class="tab" onclick="showPage('module2')">🥗 Module 2</button>
+  <button class="tab" onclick="showPage('module3')">🏢 Module 3</button>
+  <button class="tab" onclick="showPage('projects')">🚀 Projects</button>
+  <button class="tab" onclick="showPage('hackathons')">⚡ Hackathons</button>
+  <button class="tab" onclick="showPage('timetable')">🕐 Timetable</button>
+  <button class="tab" onclick="showPage('aitools')">🤖 AI Tools</button>
+  <button class="tab" onclick="showPage('dishes')">🍽️ Dishes</button>
+</div>
+
+<!-- =================== OVERVIEW =================== -->
+<div id="overview" class="page active">
+  <p class="section-title">Program at a Glance</p>
+  <p class="section-sub">Structure, philosophy, and the journey from admission to independence</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <h4>🎙️ Stage 1 — Initial Interview</h4>
+      <p>Assess willingness to learn, community living ability, and program need. Conversations about family, dreams, daily life, and reactions to program intensity.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--orange-light);box-shadow:0 0 0 2px var(--orange-light)"></div>
+      <h4>🧩 Stage 2 — Logic & Learning Assessment</h4>
+      <p>Puzzles, YouTube voice command tasks, and observation of problem-solving approach and persistence.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--gold);box-shadow:0 0 0 2px var(--gold)"></div>
+      <h4>📝 Stage 3 — Baseline Assessment (Weeks 1–2)</h4>
+      <p>Medical/legal history, ID status, literacy levels, OCEAN personality model, wellness vision scale, and baseline cooking skills. Student register created.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--green);box-shadow:0 0 0 2px var(--green)"></div>
+      <h4>🍳 Months 1–2 — Culinary Foundations</h4>
+      <p>Kitchen grooming, SOPs, knife skills, appliance mastery, cooking methods. English input and 2 projects + 2 hackathons.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--green);box-shadow:0 0 0 2px var(--green)"></div>
+      <h4>🥦 Months 3–4 — Nutrition Science</h4>
+      <p>Macronutrients, micronutrients, therapeutic diets, dietary restrictions. Continued projects and hackathons.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:#4a7c59;box-shadow:0 0 0 2px #4a7c59"></div>
+      <h4>🏢 Months 5–6 — Internship & Real World</h4>
+      <p>External placements, shadowing SOSC team, Comeback Kitchen. Portfolio building, job applications, final presentations.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <p class="section-title">Job Readiness Checklist</p>
+  <ul class="checklist">
+    <li><span class="check-icon">✅</span>Module 1 — Culinary Foundations completed</li>
+    <li><span class="check-icon">✅</span>Module 2 — Nutrition Science completed</li>
+    <li><span class="check-icon">✅</span>30+ recipes mastered across multiple cuisines</li>
+    <li><span class="check-icon">✅</span>5 out of 7 projects completed</li>
+    <li><span class="check-icon">✅</span>4+ hackathons participated in</li>
+    <li><span class="check-icon">✅</span>Digital portfolio built (photos, recipes, certificates)</li>
+    <li><span class="check-icon">✅</span>Resume + LinkedIn profile created</li>
+    <li><span class="check-icon">✅</span>AI tools used confidently across modules</li>
+    <li><span class="check-icon">✅</span>Internship completed with positive feedback</li>
+    <li><span class="check-icon">✅</span>Can articulate skills and experience confidently</li>
+  </ul>
+
+  <div class="divider"></div>
+  <p style="text-align:center;font-size:13px;color:var(--text-muted);font-style:italic;padding:0 16px;">
+    ✨ Progress over perfection · Compassion alongside rigor · Every skill mastered is a step toward independence ✨
+  </p>
+</div>
+
+<!-- =================== MODULE 1 =================== -->
+<div id="module1" class="page">
+  <div class="phase-banner">
+    <span class="phase-icon">🔪</span>
+    <div>
+      <h2>Module 1 — Culinary Foundations</h2>
+      <p>Months 1–2 · Kitchen grooming, SOPs, tools, techniques & appliance mastery</p>
+    </div>
+  </div>
+
+  <!-- 1.1 -->
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:#fde8d8;">🧼</div>
+      <h3>1.1 Kitchen Grooming & Professional Standards</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <div class="ai-tools-row">
+        <span class="ai-badge badge-claude"><span class="dot"></span>Claude — hygiene posters</span>
+        <span class="ai-badge badge-gemini"><span class="dot"></span>Gemini — hygiene protocol videos</span>
+        <span class="ai-badge badge-translate"><span class="dot"></span>Google Translate — multilingual posters</span>
+      </div>
+      <ul class="skill-list">
+        <li>Handwashing techniques, nail care, hair management</li>
+        <li>Clean uniforms and protective gear standards</li>
+        <li>Preventing cuts, burns, slips — emergency procedures</li>
+        <li>Plating aesthetics, color theory, garnishing</li>
+        <li>Food photography basics for social media content</li>
+        <li>Packaging for takeaway/delivery (branding + safety)</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🎯 Outcome</div>
+        <p>Create a <strong>hygiene protocol poster</strong> using Claude/Gemini and film a <strong>short video</strong> demonstrating kitchen grooming standards. Aim for five-star presentation level in all dish photos.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.2 -->
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:#e8f4ec;">📋</div>
+      <h3>1.2 Standard Operating Procedures (SOPs)</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <div class="ai-tools-row">
+        <span class="ai-badge badge-chatgpt"><span class="dot"></span>ChatGPT — SOP writing & formatting</span>
+        <span class="ai-badge badge-sheets"><span class="dot"></span>Google Sheets — inventory tracking</span>
+        <span class="ai-badge badge-partyrock"><span class="dot"></span>Party Rock — quiz generation</span>
+      </div>
+      <ul class="skill-list">
+        <li>Composting, recycling, reducing food waste — upcycling ingredients</li>
+        <li>FIFO (First In, First Out) method for stock rotation</li>
+        <li>Stock taking, labeling, dating — budget tracking for ingredients</li>
+        <li>Refrigeration temperatures, dry storage protocols</li>
+        <li>Cross-contamination prevention and shelf-life knowledge</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🎯 Outcome</div>
+        <p>Write SOPs using <strong>ChatGPT</strong> and build a live <strong>inventory management tracker in Google Sheets</strong> enhanced with Party Rock. Pass a waste-management quiz with 80%+ score.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.3 Knife Skills -->
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:#fdf3d8;">🗡️</div>
+      <h3>1.3 Knife Skills & Precision Cuts</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <div class="ai-tools-row">
+        <span class="ai-badge badge-lens"><span class="dot"></span>Google Lens — ingredient identification</span>
+        <span class="ai-badge badge-chatgpt"><span class="dot"></span>ChatGPT — technique guides</span>
+      </div>
+      <ul class="skill-list">
+        <li>Knife types and their uses — sharpening & maintenance</li>
+        <li>Basic cuts: julienne, dice, chop, mince, chiffonade</li>
+        <li>Volume vs. weight measurements — scaling recipes</li>
+        <li>Temperature control basics</li>
+        <li>Baking precision: exact measurements for cookies, bread</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🎯 Outcome</div>
+        <p>Prepare a <strong>composed salad</strong> demonstrating julienne, dice, and chop cuts. Complete a <strong>baking project</strong> (cookies or bread) requiring exact measurement precision.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.4 Cooking Methods -->
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:#e8eaf6;">🔥</div>
+      <h3>1.4 Cooking Methods & Techniques</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <div class="ai-tools-row">
+        <span class="ai-badge badge-chatgpt"><span class="dot"></span>ChatGPT — recipe research & planning</span>
+        <span class="ai-badge badge-gemini"><span class="dot"></span>Gemini — video learning aid</span>
+        <span class="ai-badge badge-translate"><span class="dot"></span>Google Translate — regional recipes</span>
+      </div>
+      <ul class="skill-list">
+        <li>Boiling, simmering, poaching — pressure cooking (dal, rice, meat)</li>
+        <li>Frying: shallow, deep, stir-fry methods</li>
+        <li>Steaming, blanching, roasting, grilling, baking</li>
+        <li>Sautéing, braising — combination cooking</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🎯 Outcome</div>
+        <p>Film and upload <strong>video documentation</strong> of at least 3 cooking methods to the <strong>Chef Buddy platform</strong>. Each video should include technique explanation and result.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.5 Appliances -->
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:#fce4ec;">⚙️</div>
+      <h3>1.5 Appliance Mastery</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <div class="ai-tools-row">
+        <span class="ai-badge badge-gemini"><span class="dot"></span>Gemini — appliance tutorials & demos</span>
+        <span class="ai-badge badge-lens"><span class="dot"></span>Google Lens — identify parts & settings</span>
+      </div>
+      <ul class="skill-list">
+        <li>Oven: baking, roasting, broiling — temperature zones</li>
+        <li>Coffee machines: espresso, filter, French press</li>
+        <li>Mixer, grinder, food processor techniques</li>
+        <li>Slow cooker, rice cooker, induction cooktop</li>
+        <li>Microwave techniques beyond reheating</li>
+        <li>Toaster, sandwich maker — quick service equipment</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🎯 Outcome</div>
+        <p>Complete a <strong>Gemini-guided appliance quiz</strong> for each major appliance and demonstrate competency by preparing a dish using at least 3 different appliances in one session.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MODULE 2 =================== -->
+<div id="module2" class="page">
+  <div class="phase-banner" style="background:linear-gradient(90deg, var(--green) 0%, #6aad7a 100%);">
+    <span class="phase-icon">🥗</span>
+    <div>
+      <h2>Module 2 — Nutrition Science & Dietary Planning</h2>
+      <p>Months 3–4 · Macros, micros, therapeutic diets & meal design</p>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:#e8f4ec;">🔬</div>
+      <h3>2.1 Nutrition Fundamentals</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <div class="ai-tools-row">
+        <span class="ai-badge badge-perplexity"><span class="dot"></span>Perplexity — nutrition research</span>
+        <span class="ai-badge badge-chatgpt"><span class="dot"></span>ChatGPT — meal plan design</span>
+        <span class="ai-badge badge-translate"><span class="dot"></span>Google Translate — vernacular resources</span>
+      </div>
+      <ul class="skill-list">
+        <li>Carbohydrates: types, sources, portion sizes and glycemic index</li>
+        <li>Proteins: complete vs incomplete, daily requirements by age/gender</li>
+        <li>Fats: healthy vs unhealthy, importance of omega fatty acids</li>
+        <li>Essential vitamins and minerals — deficiency recognition</li>
+        <li>Food sources for iron, B12, vitamin D — common in India</li>
+        <li>Hydration science and fiber importance</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🎯 Outcome</div>
+        <p>Use <strong>Perplexity</strong> to research 3 nutrients deeply and create a <strong>visual nutrient poster</strong>. Design a balanced weekly meal plan using <strong>ChatGPT</strong> with calculated macro breakdown.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:#fde8d8;">🏥</div>
+      <h3>2.2 Therapeutic & Medical Diets</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <div class="ai-tools-row">
+        <span class="ai-badge badge-perplexity"><span class="dot"></span>Perplexity — medical condition research</span>
+        <span class="ai-badge badge-chatgpt"><span class="dot"></span>ChatGPT — therapeutic meal planning</span>
+      </div>
+      <ul class="skill-list">
+        <li>Diabetes management — glycemic index, portion control</li>
+        <li>Anemia — iron-rich foods, absorption enhancers (vitamin C pairing)</li>
+        <li>PCOD/PCOS — low GI, anti-inflammatory meal design</li>
+        <li>Pregnancy nutrition — folate, calcium, protein needs</li>
+        <li>Hypertension — low sodium cooking techniques</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🎯 Outcome</div>
+        <p>Research a condition using <strong>Perplexity</strong>, create a <strong>7-day therapeutic meal plan</strong> using ChatGPT, prepare 3 meals from it, and present findings with taste samples to the group.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:#e0f7fa;">🌱</div>
+      <h3>2.3 Dietary Restrictions & Preferences</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <div class="ai-tools-row">
+        <span class="ai-badge badge-chatgpt"><span class="dot"></span>ChatGPT — substitution planning</span>
+        <span class="ai-badge badge-lens"><span class="dot"></span>Google Lens — ingredient identification</span>
+        <span class="ai-badge badge-translate"><span class="dot"></span>Google Translate — label reading</span>
+      </div>
+      <ul class="skill-list">
+        <li>Gluten-free cooking: flours, binders, contamination prevention</li>
+        <li>Dairy-free alternatives: plant-based milk, cheese, yogurt</li>
+        <li>Nut-free cooking: alternative proteins and fats</li>
+        <li>Vegan: plant-based protein combinations</li>
+        <li>High-protein diets for fitness and recovery</li>
+        <li>Low-carb/keto basics for Indian kitchen</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🎯 Outcome</div>
+        <p>Recreate a traditional Indian dish in <strong>3 versions</strong>: original, vegan, and gluten-free. Use <strong>Google Lens</strong> to identify and verify substitute ingredients. Compare taste, cost, and nutrition.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PROJECTS =================== -->
+<div id="projects" class="page">
+  <p class="section-title">Project Menu</p>
+  <p class="section-sub">Choose 5 of 7 for certification · Each project is student-driven with facilitator check-ins</p>
+
+  <div class="grid2">
+    <div class="proj-card">
+      <h4>📍 P1 — Cuisine Specialization</h4>
+      <p>Master 6 signature dishes: 3 from different Indian states + 3 international cuisines. Present cultural context and technique.</p>
+      <div class="tag-row">
+        <span class="proj-tag">ChatGPT</span>
+        <span class="proj-tag">Google Translate</span>
+        <span class="proj-tag">Video Doc</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <h4>🔗 P2 — Professional Networking</h4>
+      <p>Create LinkedIn profile, connect with 20 food industry professionals, introduce yourself to each, document learnings.</p>
+      <div class="tag-row">
+        <span class="proj-tag">Claude</span>
+        <span class="proj-tag">ChatGPT</span>
+        <span class="proj-tag">LinkedIn</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <h4>🛒 P3 — Food Entrepreneurship</h4>
+      <p>Develop business plan, branding, cost/pricing, run a pilot, earn profit, document sales and customer feedback.</p>
+      <div class="tag-row">
+        <span class="proj-tag">ChatGPT</span>
+        <span class="proj-tag">Google Sheets</span>
+        <span class="proj-tag">Canva</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <h4>💊 P4 — Nutrition as Medicine</h4>
+      <p>Research a health condition, create 7-day therapeutic meal plan, calculate nutrition, prepare 3 meals, present with samples.</p>
+      <div class="tag-row">
+        <span class="proj-tag">Perplexity</span>
+        <span class="proj-tag">ChatGPT</span>
+        <span class="proj-tag">Sheets</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <h4>🏭 P5 — Kitchen Management</h4>
+      <p>Consult a NavGurukul campus kitchen, assess operations, create SOPs, document challenges, present cost analysis.</p>
+      <div class="tag-row">
+        <span class="proj-tag">ChatGPT</span>
+        <span class="proj-tag">Party Rock</span>
+        <span class="proj-tag">Google Sheets</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <h4>🤖 P6 — AI Learning Tool Design</h4>
+      <p>Identify a learning challenge, design AI-assisted solution using prompt engineering, test with peers, create a usage guide.</p>
+      <div class="tag-row">
+        <span class="proj-tag">Claude</span>
+        <span class="proj-tag">ChatGPT</span>
+        <span class="proj-tag">Perplexity</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <h4>📄 P7 — Job Application Portfolio</h4>
+      <p>Create CV, build comprehensive portfolio, apply to 10 positions, complete 3 interviews, document the process.</p>
+      <div class="tag-row">
+        <span class="proj-tag">Claude</span>
+        <span class="proj-tag">ChatGPT</span>
+        <span class="proj-tag">LinkedIn</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== HACKATHONS =================== -->
+<div id="hackathons" class="page">
+  <p class="section-title">Hackathon Challenges</p>
+  <p class="section-sub">Participate in at least 4 · Typically held on Saturdays · Team or individual format</p>
+
+  <div class="grid2">
+    <div class="hack-card">
+      <h4>🚫🍳 H1 — No Oil, No Boil</h4>
+      <p>Create 5 dishes without oil or boiling. Focus on raw, steamed, baked, roasted methods. Compare nutrition with fried versions.</p>
+    </div>
+    <div class="hack-card">
+      <h4>🙏 H2 — Seva Kitchen</h4>
+      <p>Cook for a community event (100+ people). Focus on affordability, nutrition, and logistics. Reflect on service experience.</p>
+    </div>
+    <div class="hack-card">
+      <h4>📦 H3 — Mystery Box</h4>
+      <p>Random ingredients provided. 2 hours to create a complete meal. "Chopped"-style competition with peer judging.</p>
+    </div>
+    <div class="hack-card">
+      <h4>🌿 H4 — Micro-Greens to Table</h4>
+      <p>Grow micro-greens from seed over 2–3 weeks. Document growing process. Create 3 recipes featuring your harvest.</p>
+    </div>
+    <div class="hack-card">
+      <h4>🏪 H5 — Homemade vs Store-Bought</h4>
+      <p>Recreate 3 packaged foods. Compare cost, nutrition, and taste. Create healthier, cheaper homemade versions.</p>
+    </div>
+    <div class="hack-card">
+      <h4>📱 H6 — Content Creator</h4>
+      <p>Create 10 cooking Shorts/Reels. Edit, caption, and upload. Present analytics and learnings to the group.</p>
+    </div>
+  </div>
+</div>
+
+<!-- =================== TIMETABLE =================== -->
+<div id="timetable" class="page">
+  <p class="section-title">Daily Timetable</p>
+  <p class="section-sub">Months 1–4 (Non-Internship Days) · Monday to Friday</p>
+
+  <div class="module-card" style="margin-bottom:20px;">
+    <div style="padding:18px 20px;">
+      <div class="pill">Weekday Schedule</div>
+      <div class="time-row">
+        <div class="time-label">9:00 – 12:00</div>
+        <div class="time-content">
+          <strong>English + Concept Theory</strong>
+          <span>Language immersion, video learning, flipped classroom prep, AI-assisted reading</span>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="time-label">12:00 – 1:00</div>
+        <div class="time-content">
+          <strong>Chit-Chat / Soft Skills / Life Skills</strong>
+          <span>Spoken English, healthy relationships, consent, boundaries, peer pressure, ethical dilemmas</span>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="time-label">1:00 – 2:00</div>
+        <div class="time-content">
+          <strong>🍱 Lunch Break</strong>
+          <span></span>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="time-label">2:00 – 4:00</div>
+        <div class="time-content">
+          <strong>Kitchen Practicals</strong>
+          <span>Hands-on cooking, learning station rotations, peer teaching, project work</span>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="time-label">4:00 – 5:00</div>
+        <div class="time-content">
+          <strong>English Activity OR Individual Support</strong>
+          <span>Reinforcement activities, one-on-one check-ins, skill remediation</span>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="time-label">5:00 – 6:30</div>
+        <div class="time-content">
+          <strong>🌅 Break / Personal Time</strong>
+          <span></span>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="time-label">6:30 – 7:00</div>
+        <div class="time-content">
+          <strong>Mindfulness Activity</strong>
+          <span>Art, music, theatre, wellness practices, community building</span>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="time-label">7:00 – 7:30</div>
+        <div class="time-content">
+          <strong>Closure & Reflection</strong>
+          <span>Daily journaling (voice/text/video), reflection prompts, peer sharing circles</span>
+        </div>
+      </div>
+      <div class="time-row" style="border-bottom:none;">
+        <div class="time-label">7:30 – 8:30</div>
+        <div class="time-content">
+          <strong>Minors / Games / Movie</strong>
+          <span>Self-directed Minor subject, community games, relaxation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div style="padding:18px 20px;">
+      <div class="pill">Saturday</div>
+      <div class="time-row">
+        <div class="time-label">Morning</div>
+        <div class="time-content">
+          <strong>Weekly Presentations OR Hackathons</strong>
+          <span>If no hackathon: present weekly learnings, project progress, peer feedback. If hackathon: intensive challenge day.</span>
+        </div>
+      </div>
+      <div class="time-row" style="border-bottom:none;">
+        <div class="time-label">Evening</div>
+        <div class="time-content">
+          <strong>Movie Night & Community Activities</strong>
+          <span>Cultural exposure through film, discussion and reflection, community bonding</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--green-light);border-radius:var(--radius);padding:16px 18px;margin-top:8px;border-left:4px solid var(--green);">
+    <strong style="font-size:13px;color:var(--green);">🌙 Sunday</strong>
+    <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">Rest day. Optional: farmer's market visits, community kitchen service, self-study.</p>
+  </div>
+</div>
+
+<!-- =================== MODULE 3 =================== -->
+<div id="module3" class="page">
+  <div class="phase-banner" style="background:linear-gradient(90deg, #4a5568 0%, #718096 100%);">
+    <span class="phase-icon">🏢</span>
+    <div>
+      <h2>Module 3 — Internship & Real-World Application</h2>
+      <p>Months 5–6 · Team of Teams Model · Job-ready through live experience</p>
+    </div>
+  </div>
+
+  <!-- Placement Options -->
+  <p class="section-title" style="font-size:16px;">Internship Placement Options</p>
+  <p class="section-sub">Students are placed based on interest, skills, and availability</p>
+
+  <div class="grid2" style="margin-bottom:24px;">
+    <div style="background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;border-top:4px solid var(--orange);">
+      <div style="font-size:28px;margin-bottom:8px;">👥</div>
+      <h4 style="font-size:14px;font-weight:700;color:var(--brown);margin-bottom:6px;">Internal — SOSC Team</h4>
+      <p style="font-size:13px;color:var(--text-muted);">Attached to SOSC team members for shadowing and hands-on work. Learn real organizational operations from the inside.</p>
+    </div>
+    <div style="background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;border-top:4px solid var(--green);">
+      <div style="font-size:28px;margin-bottom:8px;">🍽️</div>
+      <h4 style="font-size:14px;font-weight:700;color:var(--brown);margin-bottom:6px;">Internal — Comeback Kitchen</h4>
+      <p style="font-size:13px;color:var(--text-muted);">Work in organizational kitchen operations. Real service environment with real volumes, real timelines, real stakes.</p>
+    </div>
+    <div style="background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;border-top:4px solid var(--gold);">
+      <div style="font-size:28px;margin-bottom:8px;">🎓</div>
+      <h4 style="font-size:14px;font-weight:700;color:var(--brown);margin-bottom:6px;">Internal — NavGurukul Roles</h4>
+      <p style="font-size:13px;color:var(--text-muted);">Support roles within the NavGurukul organization. Exposure to tech-enabled learning environments and admin structures.</p>
+    </div>
+    <div style="background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;border-top:4px solid #7c3aed;">
+      <div style="font-size:28px;margin-bottom:8px;">🌐</div>
+      <h4 style="font-size:14px;font-weight:700;color:var(--brown);margin-bottom:6px;">External Employers</h4>
+      <p style="font-size:13px;color:var(--text-muted);">Placements with hotels, restaurants, catering companies, cafes, bakeries, or food businesses in the wider industry.</p>
+    </div>
+  </div>
+
+  <!-- Operational Structure -->
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:#ede9fe;">⚙️</div>
+      <h3>Operational Structure</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <ul class="skill-list">
+        <li>Shadow and work hands-on with professionals in real kitchen environments</li>
+        <li>Timing is flexible — may replace or run parallel to classroom sessions</li>
+        <li>No fixed class timetable during full internship periods</li>
+        <li>Weekly check-ins with facilitator to track learning and address challenges</li>
+        <li>Student documents daily learnings in journal (voice, text, or video format)</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🎯 Outcome</div>
+        <p>Collect <strong>weekly facilitator check-in notes</strong> as evidence of growth. Request a <strong>written reference</strong> from internship supervisor at end of placement.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parallel Activities -->
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:var(--orange-pale);">📋</div>
+      <h3>Parallel Activities (When Not in Internship)</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <div class="ai-tools-row">
+        <span class="ai-badge badge-claude"><span class="dot"></span>Claude — portfolio writing & CVs</span>
+        <span class="ai-badge badge-chatgpt"><span class="dot"></span>ChatGPT — job application drafts</span>
+        <span class="ai-badge badge-sheets"><span class="dot"></span>Google Sheets — business tracking (P3)</span>
+      </div>
+      <ul class="skill-list">
+        <li>Complete remaining projects — minimum <strong>5 out of 7</strong> required for certification</li>
+        <li>Participate in remaining hackathons — minimum <strong>4 total</strong></li>
+        <li>Portfolio building and refinement (photos, recipes, certificates, videos)</li>
+        <li>Job application preparation — CV, cover letters, LinkedIn</li>
+        <li>Final project presentations to peer group and facilitators</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🎯 Outcome</div>
+        <p>Exit with a <strong>complete digital portfolio</strong>, a polished <strong>CV and LinkedIn profile</strong>, and at least <strong>3 job applications submitted</strong> with documented responses.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Food Entrepreneurship Highlight -->
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:#fdf3d8;">🛒</div>
+      <h3>Project 3: Food Entrepreneurship — Ideal Phase</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <div class="ai-tools-row">
+        <span class="ai-badge badge-chatgpt"><span class="dot"></span>ChatGPT — business plan & branding</span>
+        <span class="ai-badge badge-sheets"><span class="dot"></span>Google Sheets — cost, pricing, sales log</span>
+        <span class="ai-badge badge-claude"><span class="dot"></span>Claude — pitch deck writing</span>
+      </div>
+      <ul class="skill-list">
+        <li>Develop a full business plan for a small food venture (stall, home delivery, online store)</li>
+        <li>Create branding: name, logo, packaging — visual identity</li>
+        <li>Calculate costs and set pricing for profit margins</li>
+        <li>Run a live pilot and earn real profit</li>
+        <li>Document sales, profits, customer feedback, and lessons learned</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🌟 Why this phase?</div>
+        <p>By Months 5–6, students have the skills, networks, and confidence to actually <strong>run a real venture</strong>. The internship environment provides natural customer access and mentorship to validate the business idea.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minor Subject -->
+  <div class="module-card">
+    <div class="module-header" onclick="toggle(this)">
+      <div class="module-icon" style="background:var(--green-light);">🎭</div>
+      <h3>Minor Subject — Culminating Project or Performance</h3>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="module-body">
+      <ul class="skill-list">
+        <li>Student presents the culmination of their self-directed Minor journey</li>
+        <li>Format chosen by student: performance, exhibition, demo, presentation, or showcase</li>
+        <li>Reflects growth in personal interest area (singing, dancing, beauty, art, etc.)</li>
+        <li>Peer group and facilitators attend as audience</li>
+        <li>Documented for portfolio — demonstrates agency, planning, and follow-through</li>
+      </ul>
+      <div class="outcome-box">
+        <div class="label">🎯 Outcome</div>
+        <p>A <strong>public-facing showcase</strong> of the Minor project. This becomes one of the most personal and powerful entries in the student's final portfolio — evidence of self-directed growth beyond cooking.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase Summary -->
+  <div style="background:linear-gradient(135deg, #4a5568, #718096);border-radius:var(--radius);padding:22px 24px;color:white;margin-top:8px;">
+    <p style="font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;opacity:0.7;margin-bottom:10px;">Phase Summary</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center;">
+      <div>
+        <div style="font-size:28px;font-weight:800;">5+</div>
+        <div style="font-size:11px;opacity:0.8;margin-top:2px;">Projects Required</div>
+      </div>
+      <div>
+        <div style="font-size:28px;font-weight:800;">4+</div>
+        <div style="font-size:11px;opacity:0.8;margin-top:2px;">Hackathons Required</div>
+      </div>
+      <div>
+        <div style="font-size:28px;font-weight:800;">1</div>
+        <div style="font-size:11px;opacity:0.8;margin-top:2px;">Minor Showcase</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== AI TOOLS =================== -->
+<div id="aitools" class="page">
+  <p class="section-title">AI Tools Integration Map</p>
+  <p class="section-sub">Every student is a tech-enabled learner from day one — AI as your 24/7 tutor</p>
+
+  <div class="ai-overview-card" style="border-color:#43a047;">
+    <div class="ai-tool-icon">🤖</div>
+    <div>
+      <h4>ChatGPT</h4>
+      <p>SOP writing & formatting · Recipe research · Meal plan design · Business plans · Substitution planning</p>
+    </div>
+  </div>
+  <div class="ai-overview-card" style="border-color:#5c6bc0;">
+    <div class="ai-tool-icon">💬</div>
+    <div>
+      <h4>Claude</h4>
+      <p>English conversation practice · Hygiene protocol poster creation · Portfolio writing · Job applications & CV feedback</p>
+    </div>
+  </div>
+  <div class="ai-overview-card" style="border-color:#ef5350;">
+    <div class="ai-tool-icon">✨</div>
+    <div>
+      <h4>Gemini</h4>
+      <p>Appliance learning tutorials · Identifying appliance parts & settings · Hygiene protocol video assistance</p>
+    </div>
+  </div>
+  <div class="ai-overview-card" style="border-color:#00897b;">
+    <div class="ai-tool-icon">🔍</div>
+    <div>
+      <h4>Perplexity</h4>
+      <p>Nutrition deep research · Medical condition investigation · Sourcing references and citations for projects</p>
+    </div>
+  </div>
+  <div class="ai-overview-card" style="border-color:#fb8c00;">
+    <div class="ai-tool-icon">📷</div>
+    <div>
+      <h4>Google Lens</h4>
+      <p>Ingredient identification in market · Reading product labels · Identifying unfamiliar produce or spices</p>
+    </div>
+  </div>
+  <div class="ai-overview-card" style="border-color:#1976d2;">
+    <div class="ai-tool-icon">🌐</div>
+    <div>
+      <h4>Google Translate</h4>
+      <p>Regional language recipe translation · Reading vernacular nutritional resources · Multilingual poster creation</p>
+    </div>
+  </div>
+  <div class="ai-overview-card" style="border-color:#388e3c;">
+    <div class="ai-tool-icon">📊</div>
+    <div>
+      <h4>Google Sheets</h4>
+      <p>Live inventory management tracker · Cost and pricing calculations for entrepreneurship · Nutrition data tables</p>
+    </div>
+  </div>
+  <div class="ai-overview-card" style="border-color:#8e24aa;">
+    <div class="ai-tool-icon">🎉</div>
+    <div>
+      <h4>Party Rock (AWS)</h4>
+      <p>Generating quizzes for SOP and waste management modules · Interactive learning exercises · Self-assessment tools</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <p class="section-title" style="font-size:16px;">Module → AI Tool Quick Reference</p>
+  <div style="background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead>
+        <tr style="background:var(--brown);color:white;">
+          <th style="padding:12px 16px;text-align:left;">Module / Task</th>
+          <th style="padding:12px 16px;text-align:left;">Primary AI Tool</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #f0e4d8;">
+          <td style="padding:11px 16px;">Writing SOPs</td>
+          <td style="padding:11px 16px;"><span class="ai-badge badge-chatgpt" style="display:inline-flex;"><span class="dot"></span>ChatGPT</span></td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0e4d8;background:#fafafa;">
+          <td style="padding:11px 16px;">Ingredient Identification</td>
+          <td style="padding:11px 16px;"><span class="ai-badge badge-lens" style="display:inline-flex;"><span class="dot"></span>Google Lens</span></td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0e4d8;">
+          <td style="padding:11px 16px;">Appliance Learning</td>
+          <td style="padding:11px 16px;"><span class="ai-badge badge-gemini" style="display:inline-flex;"><span class="dot"></span>Gemini</span></td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0e4d8;background:#fafafa;">
+          <td style="padding:11px 16px;">English Conversation</td>
+          <td style="padding:11px 16px;"><span class="ai-badge badge-claude" style="display:inline-flex;"><span class="dot"></span>Claude</span></td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0e4d8;">
+          <td style="padding:11px 16px;">Nutrition Research</td>
+          <td style="padding:11px 16px;"><span class="ai-badge badge-perplexity" style="display:inline-flex;"><span class="dot"></span>Perplexity</span></td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0e4d8;background:#fafafa;">
+          <td style="padding:11px 16px;">Meal Plan Design</td>
+          <td style="padding:11px 16px;"><span class="ai-badge badge-chatgpt" style="display:inline-flex;"><span class="dot"></span>ChatGPT</span></td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0e4d8;">
+          <td style="padding:11px 16px;">Translation</td>
+          <td style="padding:11px 16px;"><span class="ai-badge badge-translate" style="display:inline-flex;"><span class="dot"></span>Google Translate</span></td>
+        </tr>
+        <tr style="border-bottom:1px solid #f0e4d8;background:#fafafa;">
+          <td style="padding:11px 16px;">Inventory Management</td>
+          <td style="padding:11px 16px;"><span class="ai-badge badge-sheets" style="display:inline-flex;"><span class="dot"></span>Google Sheets + Party Rock</span></td>
+        </tr>
+        <tr>
+          <td style="padding:11px 16px;">Hygiene Poster / Video</td>
+          <td style="padding:11px 16px;"><span class="ai-badge badge-claude" style="display:inline-flex;"><span class="dot"></span>Claude</span> <span class="ai-badge badge-gemini" style="display:inline-flex;margin-left:4px;"><span class="dot"></span>Gemini</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- =================== DISHES =================== -->
+<div id="dishes" class="page">
+  <p class="section-title">🐍 Recipe Board — Be the Super Chef You Are</p>
+  <p class="section-sub">School of Second Chances · 100-square snakes & ladders recipe journey · Start at 1, aim for 100!</p>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;" id="filterRow">
+    <button onclick="filterDishes('all')" class="fbtn active" style="padding:6px 14px;border-radius:999px;border:2px solid var(--orange);background:var(--orange);color:white;font-size:12px;font-weight:700;cursor:pointer;">All</button>
+    <button onclick="filterDishes('indian')" class="fbtn" style="padding:6px 14px;border-radius:999px;border:2px solid #e8793a;background:white;color:var(--orange);font-size:12px;font-weight:700;cursor:pointer;">🇮🇳 Indian</button>
+    <button onclick="filterDishes('world')" class="fbtn" style="padding:6px 14px;border-radius:999px;border:2px solid #4a7c59;background:white;color:var(--green);font-size:12px;font-weight:700;cursor:pointer;">🌍 World</button>
+    <button onclick="filterDishes('baking')" class="fbtn" style="padding:6px 14px;border-radius:999px;border:2px solid #d4a017;background:white;color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;">🧁 Baking</button>
+    <button onclick="filterDishes('healthy')" class="fbtn" style="padding:6px 14px;border-radius:999px;border:2px solid #00897b;background:white;color:#00695c;font-size:12px;font-weight:700;cursor:pointer;">🥦 Healthy</button>
+    <button onclick="filterDishes('special')" class="fbtn" style="padding:6px 14px;border-radius:999px;border:2px solid #7c3aed;background:white;color:#7c3aed;font-size:12px;font-weight:700;cursor:pointer;">⭐ Special</button>
+  </div>
+
+  <div id="dishGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;"></div>
+</div>
+
+<script>
+const dishes = [
+  {n:1,  name:"Vada Pav + Chai", emoji:"🫔", cat:"indian"},
+  {n:2,  name:"Veggie Cuts — Dice, Chop, Slice, Julienne", emoji:"🔪", cat:"healthy"},
+  {n:4,  name:"Salads — Dressings 3 Ways", emoji:"🥗", cat:"healthy"},
+  {n:6,  name:"Panini Sandwich 3 Ways + Coffee", emoji:"☕", cat:"world"},
+  {n:7,  name:"Kathi Roll 3 Ways", emoji:"🌯", cat:"indian"},
+  {n:8,  name:"Your Favourite Childhood Snack", emoji:"🌟", cat:"special"},
+  {n:11, name:"Healthy Mathri & Namkeen", emoji:"🫘", cat:"indian"},
+  {n:13, name:"Samosa, Kachori & Chutney", emoji:"🥟", cat:"indian"},
+  {n:14, name:"Fries with Nugget", emoji:"🍟", cat:"world"},
+  {n:17, name:"Daal 4 Ways — Tadka, Makhni, Rajma + Chhole", emoji:"🍲", cat:"indian"},
+  {n:18, name:"Gravies — Tomato Makhni & Onion-Tomato Chop", emoji:"🥘", cat:"indian"},
+  {n:20, name:"Breads — Roti, Puri & Lachha Paratha", emoji:"🫓", cat:"indian"},
+  {n:21, name:"Gravies — Cashew & Cream/Curd Based", emoji:"🥛", cat:"indian"},
+  {n:23, name:"Veg Thali Complete", emoji:"🍱", cat:"indian"},
+  {n:26, name:"Veggie Broth — Clear Soup", emoji:"🍵", cat:"healthy"},
+  {n:27, name:"Creamy Soup 2 Types", emoji:"🍜", cat:"healthy"},
+  {n:28, name:"Mashed Potato with Blanched Veggie Salad", emoji:"🥔", cat:"healthy"},
+  {n:30, name:"Baked Veggie Chips — Oven", emoji:"🫑", cat:"healthy"},
+  {n:31, name:"Cookies — Oven", emoji:"🍪", cat:"baking"},
+  {n:32, name:"Shakes & Smoothies — 3 Ways", emoji:"🥤", cat:"healthy"},
+  {n:33, name:"Pancakes — Sweet & Savoury", emoji:"🥞", cat:"world"},
+  {n:35, name:"Crepes — Sweet & Savoury", emoji:"🫔", cat:"world"},
+  {n:37, name:"Quesadillas with Salsa", emoji:"🌮", cat:"world"},
+  {n:38, name:"Parathas & Stuffed Naan", emoji:"🫓", cat:"indian"},
+  {n:41, name:"Egg Module — Omelette, Sunny Side, Boiled, Scrambled", emoji:"🍳", cat:"healthy"},
+  {n:42, name:"Falafel with Hummus", emoji:"🧆", cat:"world"},
+  {n:43, name:"Veggie Stir Fry with Boiled Rice", emoji:"🍚", cat:"healthy"},
+  {n:44, name:"Chilly Paneer & Fried Rice", emoji:"🧀", cat:"indian"},
+  {n:48, name:"Noodles & Manchurian", emoji:"🍝", cat:"world"},
+  {n:49, name:"Baked Chilly Potato & Cauliflower", emoji:"🥦", cat:"healthy"},
+  {n:52, name:"Sauces — Tomato & Pesto", emoji:"🍅", cat:"world"},
+  {n:53, name:"Pizza from Scratch", emoji:"🍕", cat:"world"},
+  {n:56, name:"White Sauce — with Milk & without Milk", emoji:"🥛", cat:"world"},
+  {n:59, name:"Pasta from Scratch", emoji:"🍝", cat:"world"},
+  {n:60, name:"Momos", emoji:"🥟", cat:"indian"},
+  {n:61, name:"Dhokla / Khandvi", emoji:"🟡", cat:"indian"},
+  {n:64, name:"Soy & Oat Milk + Tofu", emoji:"🌿", cat:"healthy"},
+  {n:65, name:"Indian Street Food — Chaat & Tikki", emoji:"🌶️", cat:"indian"},
+  {n:66, name:"Snack Swap — Healthy Version of Junk Food", emoji:"♻️", cat:"healthy"},
+  {n:68, name:"Idli + Vada + Sambaar", emoji:"🫙", cat:"indian"},
+  {n:69, name:"Dosa + Chutney", emoji:"🥞", cat:"indian"},
+  {n:71, name:"Vegan Meal", emoji:"🌱", cat:"healthy"},
+  {n:73, name:"Sourdough", emoji:"🍞", cat:"baking"},
+  {n:74, name:"Focaccia Art", emoji:"🎨", cat:"baking"},
+  {n:77, name:"Muffins & Dry Cake", emoji:"🧁", cat:"baking"},
+  {n:79, name:"Cupcakes & Frosted Cake", emoji:"🎂", cat:"baking"},
+  {n:81, name:"Cheesecake", emoji:"🍰", cat:"baking"},
+  {n:82, name:"Chhena Mithai", emoji:"🍮", cat:"indian"},
+  {n:83, name:"Diabetic Friendly 3 Course", emoji:"💊", cat:"healthy"},
+  {n:84, name:"Gluten Free 3 Course", emoji:"🌾", cat:"healthy"},
+  {n:86, name:"High Protein 3 Course", emoji:"💪", cat:"healthy"},
+  {n:87, name:"Low Carb 3 Course", emoji:"🥩", cat:"healthy"},
+  {n:88, name:"Dairy Free 3 Course", emoji:"🌿", cat:"healthy"},
+  {n:90, name:"South Indian Meal", emoji:"🍛", cat:"indian"},
+  {n:92, name:"Dum Jackfruit Biryani", emoji:"🍚", cat:"indian"},
+  {n:93, name:"Kids Menu", emoji:"👶", cat:"special"},
+  {n:94, name:"Mezze Platter", emoji:"🫒", cat:"world"},
+  {n:95, name:"Bakery Spread", emoji:"🥐", cat:"baking"},
+  {n:97, name:"Mexican Meal", emoji:"🌮", cat:"world"},
+  {n:100,name:"Mystery Box!", emoji:"🎁", cat:"special"},
+];
+
+const catColors = {
+  indian:  {bg:"#fff3e0", border:"#e8793a", badge:"#e8793a", label:"Indian"},
+  world:   {bg:"#e8f4ec", border:"#4a7c59", badge:"#4a7c59", label:"World"},
+  baking:  {bg:"#fdf3d8", border:"#d4a017", badge:"#d4a017", label:"Baking"},
+  healthy: {bg:"#e0f7fa", border:"#00897b", badge:"#00897b", label:"Healthy"},
+  special: {bg:"#ede9fe", border:"#7c3aed", badge:"#7c3aed", label:"Special"},
+};
+
+function renderDishes(filter) {
+  const grid = document.getElementById('dishGrid');
+  const list = filter === 'all' ? dishes : dishes.filter(d => d.cat === filter);
+  grid.innerHTML = list.map(d => {
+    const c = catColors[d.cat];
+    return `<div style="background:${c.bg};border:2px solid ${c.border};border-radius:14px;padding:12px;position:relative;transition:transform .15s;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+      <div style="position:absolute;top:8px;right:8px;background:${c.border};color:white;border-radius:999px;font-size:9px;font-weight:800;padding:2px 7px;">${c.label}</div>
+      <div style="font-size:26px;margin-bottom:6px;">${d.emoji}</div>
+      <div style="font-size:10px;font-weight:800;color:${c.border};margin-bottom:3px;">Square ${d.n}</div>
+      <div style="font-size:12px;font-weight:600;color:#2d1f14;line-height:1.35;">${d.name}</div>
+    </div>`;
+  }).join('');
+}
+
+function filterDishes(cat) {
+  renderDishes(cat);
+  document.querySelectorAll('.fbtn').forEach(b => {
+    b.style.background = 'white';
+    b.style.color = b.style.borderColor;
+  });
+  event.target.style.background = event.target.style.borderColor;
+  event.target.style.color = 'white';
+}
+
+renderDishes('all');
+</script>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    header.classList.toggle('open');
+    body.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
